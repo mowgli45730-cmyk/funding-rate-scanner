@@ -10,7 +10,11 @@ export interface ExchangeView {
   logo: { text: string; bg: string; fg: string };
   tradeUrl: string;
   isAffiliate: boolean;
+  volume24h: number | null;
+  selectionNote: string | null;
 }
+
+const compactUsd = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : `$${Math.round(v / 1e6)}M`);
 
 const AUTO_REFRESH_MS = 30_000;
 /** If a refresh returns a snapshot older than this, the server is revalidating: ask again shortly. */
@@ -272,6 +276,11 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
                   >
                     Trade ↗
                   </a>
+                  {e.volume24h !== null && (
+                    <span className="vol" title={e.selectionNote ?? undefined} data-testid={`vol-${e.id}`}>
+                      24h vol {compactUsd(e.volume24h)}
+                    </span>
+                  )}
                 </th>
               ))}
               <th aria-sort={ariaSort("highest")} className="num d-only">
