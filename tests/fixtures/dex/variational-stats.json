@@ -1,0 +1,309 @@
+{
+ "total_volume_24h": "921772651.654332",
+ "cumulative_volume": "361534039297.047373",
+ "tvl": "258607655.094118701125",
+ "open_interest": "2130649763.4154918786041043578",
+ "num_markets": 553,
+ "loss_refund": {
+  "pool_size": "0",
+  "refunded_24h": "0"
+ },
+ "listings": [
+  {
+   "ticker": "DOGE",
+   "name": "Dogecoin",
+   "mark_price": "0.097591825103611",
+   "volume_24h": "2899640.672087",
+   "open_interest": {
+    "long_open_interest": "3707640.0230368890017176000000",
+    "short_open_interest": "2741160.5581196530939993000000"
+   },
+   "funding_rate": "0.1095",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "7.1727319297167162519004160000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:49.673793122Z",
+    "base": {
+     "bid": "0.09749",
+     "ask": "0.09756"
+    },
+    "size_1k": {
+     "bid": "0.09749",
+     "ask": "0.09756"
+    },
+    "size_100k": {
+     "bid": "0.09746",
+     "ask": "0.09759"
+    }
+   }
+  },
+  {
+   "ticker": "SOL",
+   "name": "Solana",
+   "mark_price": "123.8782764326816",
+   "volume_24h": "74034637.107872",
+   "open_interest": {
+    "long_open_interest": "22988001.886512323299634250000",
+    "short_open_interest": "11592929.083967665607383500000"
+   },
+   "funding_rate": "0.1095",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "2.3410077081399569947976220000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:26.069350249Z",
+    "base": {
+     "bid": "123.738",
+     "ask": "123.767"
+    },
+    "size_1k": {
+     "bid": "123.738",
+     "ask": "123.767"
+    },
+    "size_100k": {
+     "bid": "123.738",
+     "ask": "123.767"
+    },
+    "size_1m": {
+     "bid": "123.647",
+     "ask": "123.794"
+    }
+   }
+  },
+  {
+   "ticker": "ETH",
+   "name": "Ethereum",
+   "mark_price": "2706.539617151685",
+   "volume_24h": "208055985.892995",
+   "open_interest": {
+    "long_open_interest": "112016798.59989499352620995000",
+    "short_open_interest": "44233504.616986298695479420000"
+   },
+   "funding_rate": "0.1095",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "0.9975837718723041716198720000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:53.846676572Z",
+    "base": {
+     "bid": "2706.5",
+     "ask": "2706.77"
+    },
+    "size_1k": {
+     "bid": "2706.5",
+     "ask": "2706.77"
+    },
+    "size_100k": {
+     "bid": "2706.14",
+     "ask": "2706.77"
+    },
+    "size_1m": {
+     "bid": "2705.35",
+     "ask": "2707.15"
+    }
+   }
+  },
+  {
+   "ticker": "LINK",
+   "name": "Chainlink",
+   "mark_price": "14.27757252770876",
+   "volume_24h": "1495529.511349",
+   "open_interest": {
+    "long_open_interest": "3320190.4099746543542992000000",
+    "short_open_interest": "60111.558289630916711500000000"
+   },
+   "funding_rate": "0.013038",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "6.1635127280366956681106630000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:53.058934217Z",
+    "base": {
+     "bid": "14.2712",
+     "ask": "14.28"
+    },
+    "size_1k": {
+     "bid": "14.2712",
+     "ask": "14.2814"
+    },
+    "size_100k": {
+     "bid": "14.2607",
+     "ask": "14.2909"
+    }
+   }
+  },
+  {
+   "ticker": "BTC",
+   "name": "Bitcoin",
+   "mark_price": "84797.3023641808",
+   "volume_24h": "329654376.174012",
+   "open_interest": {
+    "long_open_interest": "141474551.69875049254788192000",
+    "short_open_interest": "92342319.41026737592890081000"
+   },
+   "funding_rate": "0.082953",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "1.0943744365999975114711030000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:52.368470212Z",
+    "base": {
+     "bid": "84792.41",
+     "ask": "84801.69"
+    },
+    "size_1k": {
+     "bid": "84792.41",
+     "ask": "84801.69"
+    },
+    "size_100k": {
+     "bid": "84792.41",
+     "ask": "84801.69"
+    },
+    "size_1m": {
+     "bid": "84776.63",
+     "ask": "84807.88"
+    }
+   }
+  },
+  {
+   "ticker": "AVAX",
+   "name": "Avalanche",
+   "mark_price": "10.95602093717348",
+   "volume_24h": "2005833.120904",
+   "open_interest": {
+    "long_open_interest": "2521987.7254720611268836500000",
+    "short_open_interest": "149456.41392412023518340000000"
+   },
+   "funding_rate": "0.024640",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "6.389180926306183901089090000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:16.927693991Z",
+    "base": {
+     "bid": "10.9561",
+     "ask": "10.9631"
+    },
+    "size_1k": {
+     "bid": "10.9561",
+     "ask": "10.9656"
+    },
+    "size_100k": {
+     "bid": "10.9467",
+     "ask": "10.9756"
+    }
+   }
+  },
+  {
+   "ticker": "ADA",
+   "name": "Cardano",
+   "mark_price": "0.2554155189049479",
+   "volume_24h": "428068.373278",
+   "open_interest": {
+    "long_open_interest": "121712.02091717617500708000000",
+    "short_open_interest": "2696874.3220065289810030800000"
+   },
+   "funding_rate": "0.1095",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "15.660755529457815367364491000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:46.047328836Z",
+    "base": {
+     "bid": "0.2556",
+     "ask": "0.256"
+    },
+    "size_1k": {
+     "bid": "0.2556",
+     "ask": "0.256"
+    },
+    "size_100k": {
+     "bid": "0.2556",
+     "ask": "0.2561"
+    }
+   }
+  },
+  {
+   "ticker": "XRP",
+   "name": "XRP",
+   "mark_price": "1.53304303918971",
+   "volume_24h": "26768042.418060",
+   "open_interest": {
+    "long_open_interest": "9018234.310518082715488500000",
+    "short_open_interest": "1001417.8561834155339076600000"
+   },
+   "funding_rate": "0.1095",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "4.0442439263003407986783610000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:37.964209558Z",
+    "base": {
+     "bid": "1.53261",
+     "ask": "1.53323"
+    },
+    "size_1k": {
+     "bid": "1.53261",
+     "ask": "1.53323"
+    },
+    "size_100k": {
+     "bid": "1.53224",
+     "ask": "1.53331"
+    },
+    "size_1m": {
+     "bid": "1.52927",
+     "ask": "1.53477"
+    }
+   }
+  },
+  {
+   "ticker": "BNB",
+   "name": "BNB",
+   "mark_price": "778.344923435336",
+   "volume_24h": "5673002.612476",
+   "open_interest": {
+    "long_open_interest": "3047592.9419147413189838900000",
+    "short_open_interest": "1098661.0471016412096033000000"
+   },
+   "funding_rate": "0.039487",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "6.706538249084721613577550000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:37.760259924Z",
+    "base": {
+     "bid": "778.184",
+     "ask": "778.706"
+    },
+    "size_1k": {
+     "bid": "778.184",
+     "ask": "778.706"
+    },
+    "size_100k": {
+     "bid": "778",
+     "ask": "778.764"
+    }
+   }
+  },
+  {
+   "ticker": "SUI",
+   "name": "Sui",
+   "mark_price": "1.243982062421573",
+   "volume_24h": "2967803.838125",
+   "open_interest": {
+    "long_open_interest": "2217173.5646347745672753000000",
+    "short_open_interest": "647588.35201807763599748000000"
+   },
+   "funding_rate": "-0.027240",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "6.2701868745730020894189030000",
+   "quotes": {
+    "updated_at": "2026-09-27T11:20:38.858527625Z",
+    "base": {
+     "bid": "1.24165",
+     "ask": "1.24243"
+    },
+    "size_1k": {
+     "bid": "1.24162",
+     "ask": "1.24244"
+    },
+    "size_100k": {
+     "bid": "1.24082",
+     "ask": "1.24335"
+    }
+   }
+  }
+ ]
+}

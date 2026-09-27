@@ -1,0 +1,245 @@
+{
+ "code": 200,
+ "funding_rates": [
+  {
+   "market_id": 8,
+   "exchange": "binance",
+   "symbol": "LINK",
+   "rate": 6.484e-05
+  },
+  {
+   "market_id": 2,
+   "exchange": "binance",
+   "symbol": "SOL",
+   "rate": 8.431e-05
+  },
+  {
+   "market_id": 7,
+   "exchange": "binance",
+   "symbol": "XRP",
+   "rate": 1.399e-05
+  },
+  {
+   "market_id": 16,
+   "exchange": "binance",
+   "symbol": "SUI",
+   "rate": 5.215e-05
+  },
+  {
+   "market_id": 25,
+   "exchange": "binance",
+   "symbol": "BNB",
+   "rate": 0
+  },
+  {
+   "market_id": 1,
+   "exchange": "binance",
+   "symbol": "BTC",
+   "rate": 3.654e-05
+  },
+  {
+   "market_id": 0,
+   "exchange": "binance",
+   "symbol": "ETH",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 3,
+   "exchange": "binance",
+   "symbol": "DOGE",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 39,
+   "exchange": "binance",
+   "symbol": "ADA",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 9,
+   "exchange": "binance",
+   "symbol": "AVAX",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 39,
+   "exchange": "bybit",
+   "symbol": "ADA",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 9,
+   "exchange": "bybit",
+   "symbol": "AVAX",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 25,
+   "exchange": "bybit",
+   "symbol": "BNB",
+   "rate": 8.232e-05
+  },
+  {
+   "market_id": 1,
+   "exchange": "bybit",
+   "symbol": "BTC",
+   "rate": 5.888e-05
+  },
+  {
+   "market_id": 3,
+   "exchange": "bybit",
+   "symbol": "DOGE",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 0,
+   "exchange": "bybit",
+   "symbol": "ETH",
+   "rate": 9.827e-05
+  },
+  {
+   "market_id": 8,
+   "exchange": "bybit",
+   "symbol": "LINK",
+   "rate": 2.623e-05
+  },
+  {
+   "market_id": 2,
+   "exchange": "bybit",
+   "symbol": "SOL",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 16,
+   "exchange": "bybit",
+   "symbol": "SUI",
+   "rate": 8.932e-05
+  },
+  {
+   "market_id": 7,
+   "exchange": "bybit",
+   "symbol": "XRP",
+   "rate": -6.13e-05
+  },
+  {
+   "market_id": 1,
+   "exchange": "hyperliquid",
+   "symbol": "BTC",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 0,
+   "exchange": "hyperliquid",
+   "symbol": "ETH",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 2,
+   "exchange": "hyperliquid",
+   "symbol": "SOL",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 9,
+   "exchange": "hyperliquid",
+   "symbol": "AVAX",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 25,
+   "exchange": "hyperliquid",
+   "symbol": "BNB",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 3,
+   "exchange": "hyperliquid",
+   "symbol": "DOGE",
+   "rate": 0.0003990832
+  },
+  {
+   "market_id": 16,
+   "exchange": "hyperliquid",
+   "symbol": "SUI",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 8,
+   "exchange": "hyperliquid",
+   "symbol": "LINK",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 7,
+   "exchange": "hyperliquid",
+   "symbol": "XRP",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 39,
+   "exchange": "hyperliquid",
+   "symbol": "ADA",
+   "rate": 0.0001
+  },
+  {
+   "market_id": 9,
+   "exchange": "lighter",
+   "symbol": "AVAX",
+   "rate": 9.599999999999999e-05
+  },
+  {
+   "market_id": 0,
+   "exchange": "lighter",
+   "symbol": "ETH",
+   "rate": 9.599999999999999e-05
+  },
+  {
+   "market_id": 7,
+   "exchange": "lighter",
+   "symbol": "XRP",
+   "rate": 9.599999999999999e-05
+  },
+  {
+   "market_id": 1,
+   "exchange": "lighter",
+   "symbol": "BTC",
+   "rate": 9.599999999999999e-05
+  },
+  {
+   "market_id": 16,
+   "exchange": "lighter",
+   "symbol": "SUI",
+   "rate": 9.599999999999999e-05
+  },
+  {
+   "market_id": 8,
+   "exchange": "lighter",
+   "symbol": "LINK",
+   "rate": 9.599999999999999e-05
+  },
+  {
+   "market_id": 39,
+   "exchange": "lighter",
+   "symbol": "ADA",
+   "rate": 9.599999999999999e-05
+  },
+  {
+   "market_id": 25,
+   "exchange": "lighter",
+   "symbol": "BNB",
+   "rate": -1.6e-05
+  },
+  {
+   "market_id": 2,
+   "exchange": "lighter",
+   "symbol": "SOL",
+   "rate": -8.800000000000001e-05
+  },
+  {
+   "market_id": 3,
+   "exchange": "lighter",
+   "symbol": "DOGE",
+   "rate": 9.599999999999999e-05
+  }
+ ]
+}

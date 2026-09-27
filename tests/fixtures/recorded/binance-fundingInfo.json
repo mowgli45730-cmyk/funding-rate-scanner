@@ -1,0 +1,82 @@
+[
+  {
+    "symbol": "ETHUSDT",
+    "adjustedFundingRateCap": "0.00300",
+    "adjustedFundingRateFloor": "-0.00300",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "SUIUSDT",
+    "adjustedFundingRateCap": "0.0075",
+    "adjustedFundingRateFloor": "-0.0075",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "XRPUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "LINKUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "BTCUSDT",
+    "adjustedFundingRateCap": "0.00300",
+    "adjustedFundingRateFloor": "-0.00300",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "SOLUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "AVAXUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "BNBUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "DOGEUSDT",
+    "adjustedFundingRateCap": "0.004875",
+    "adjustedFundingRateFloor": "-0.004875",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  },
+  {
+    "symbol": "ADAUSDT",
+    "adjustedFundingRateCap": "0.00375",
+    "adjustedFundingRateFloor": "-0.00375",
+    "fundingIntervalHours": 8,
+    "disclaimer": true,
+    "updateTime": null
+  }
+]
