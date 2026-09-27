@@ -37,16 +37,42 @@ export interface ExchangeDefinition {
   officialUrl: string;
   /** Domains an affiliate link may point to (subdomains allowed). Protects against typos. */
   affiliateDomains: string[];
+  /** Perp metrics used to justify the venue selection (static snapshot, not live data). */
+  selection?: SelectionMetrics;
   adapter: ExchangeAdapter;
 }
 
+/** Snapshot of perp metrics (USD) used to select the venues. Update when re-ranking. */
+export interface SelectionMetrics {
+  volume24h: number;
+  /** DefiLlama "normalized" 24h volume when published (null = not published). */
+  normalizedVolume24h: number | null;
+  volume7d: number;
+  volume30d: number;
+  openInterest: number;
+  source: string;
+  asOf: string;
+}
+
+const LLAMA = "DefiLlama /perps";
+const AS_OF = "2026-09-27";
+const m = (v24: number, n24: number | null, v7: number, v30: number, oi: number): SelectionMetrics => ({
+  volume24h: v24 * 1e6,
+  normalizedVolume24h: n24 === null ? null : n24 * 1e6,
+  volume7d: v7 * 1e6,
+  volume30d: v30 * 1e6,
+  openInterest: oi * 1e6,
+  source: LLAMA,
+  asOf: AS_OF,
+});
+
 export const VENUES: ExchangeDefinition[] = [
-  { id: "hyperliquid", name: "Hyperliquid", category: "dex", enabled: true, logo: { text: "HL", bg: "#97FCE4", fg: "#0B1F1A" }, officialUrl: "https://app.hyperliquid.xyz/trade", affiliateDomains: ["hyperliquid.xyz"], adapter: hyperliquid },
-  { id: "aster", name: "Aster", category: "dex", enabled: true, logo: { text: "As", bg: "#E9C46A", fg: "#1A1406" }, officialUrl: "https://www.asterdex.com", affiliateDomains: ["asterdex.com"], adapter: aster },
-  { id: "lighter", name: "Lighter", category: "dex", enabled: true, logo: { text: "Li", bg: "#F2F2F2", fg: "#111" }, officialUrl: "https://app.lighter.xyz", affiliateDomains: ["lighter.xyz"], adapter: lighter },
-  { id: "variational", name: "Variational", category: "dex", enabled: true, logo: { text: "Va", bg: "#7C5CFF", fg: "#fff" }, officialUrl: "https://omni.variational.io", affiliateDomains: ["variational.io"], adapter: variational },
-  { id: "edgex", name: "edgeX", category: "dex", enabled: true, logo: { text: "eX", bg: "#1FD18B", fg: "#08140E" }, officialUrl: "https://pro.edgex.exchange", affiliateDomains: ["edgex.exchange"], adapter: edgex },
-  { id: "grvt", name: "GRVT", category: "dex", enabled: true, logo: { text: "Gr", bg: "#3B82F6", fg: "#fff" }, officialUrl: "https://grvt.io", affiliateDomains: ["grvt.io"], adapter: grvt },
+  { id: "hyperliquid", name: "Hyperliquid", category: "dex", enabled: true, logo: { text: "HL", bg: "#97FCE4", fg: "#0B1F1A" }, officialUrl: "https://app.hyperliquid.xyz/trade", affiliateDomains: ["hyperliquid.xyz"], selection: m(2951, 2951, 56033, 209123, 8457), adapter: hyperliquid },
+  { id: "aster", name: "Aster", category: "dex", enabled: true, logo: { text: "As", bg: "#E9C46A", fg: "#1A1406" }, officialUrl: "https://www.asterdex.com", affiliateDomains: ["asterdex.com"], selection: m(855, 689, 13162, 66723, 1433), adapter: aster },
+  { id: "lighter", name: "Lighter", category: "dex", enabled: true, logo: { text: "Li", bg: "#F2F2F2", fg: "#111" }, officialUrl: "https://app.lighter.xyz", affiliateDomains: ["lighter.xyz"], selection: m(995, 652, 14424, 53105, 860), adapter: lighter },
+  { id: "variational", name: "Variational", category: "dex", enabled: true, logo: { text: "Va", bg: "#7C5CFF", fg: "#fff" }, officialUrl: "https://omni.variational.io", affiliateDomains: ["variational.io"], selection: m(879, null, 19467, 50696, 1057), adapter: variational },
+  { id: "edgex", name: "edgeX", category: "dex", enabled: true, logo: { text: "eX", bg: "#1FD18B", fg: "#08140E" }, officialUrl: "https://pro.edgex.exchange", affiliateDomains: ["edgex.exchange"], selection: m(343, 288, 9405, 38574, 253), adapter: edgex },
+  { id: "grvt", name: "GRVT", category: "dex", enabled: true, logo: { text: "Gr", bg: "#3B82F6", fg: "#fff" }, officialUrl: "https://grvt.io", affiliateDomains: ["grvt.io"], selection: m(548, 521, 3738, 14515, 476), adapter: grvt },
   // ── CEX reference category (V2) ──
   { id: "binance", name: "Binance", category: "cex", enabled: false, logo: { text: "B", bg: "#F0B90B", fg: "#111" }, officialUrl: "https://www.binance.com/en/futures", affiliateDomains: ["binance.com"], adapter: binance },
   { id: "bybit", name: "Bybit", category: "cex", enabled: false, logo: { text: "By", bg: "#F7A600", fg: "#111" }, officialUrl: "https://www.bybit.com/trade/usdt/BTCUSDT", affiliateDomains: ["bybit.com"], adapter: bybit },
@@ -87,12 +113,22 @@ export interface PublicExchange {
   logo: ExchangeDefinition["logo"];
   tradeUrl: string;
   isAffiliate: boolean;
+  /** Reported perp volume 24h (USD) from the selection snapshot, shown discreetly in the header. */
+  volume24h: number | null;
+  /** Tooltip describing the selection metrics. */
+  selectionNote: string | null;
 }
+
+const usd = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(2)}B` : `$${Math.round(v / 1e6)}M`);
 
 export function publicExchanges(): PublicExchange[] {
   return EXCHANGES.map((e) => {
     const aff = affiliateFor(e);
-    return { id: e.id, name: e.name, logo: e.logo, tradeUrl: aff ?? e.officialUrl, isAffiliate: aff !== null };
+    const s = e.selection;
+    const note = s
+      ? `Perp volume 24h ${usd(s.volume24h)}${s.normalizedVolume24h !== null ? ` (normalized ${usd(s.normalizedVolume24h)})` : ""} · 7d ${usd(s.volume7d)} · 30d ${usd(s.volume30d)} · Open interest ${usd(s.openInterest)} — ${s.source}, ${s.asOf}`
+      : null;
+    return { id: e.id, name: e.name, logo: e.logo, tradeUrl: aff ?? e.officialUrl, isAffiliate: aff !== null, volume24h: s?.volume24h ?? null, selectionNote: note };
   });
 }
 
