@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { venuesFor } from "@/config/exchanges";
 import { ASSETS_BY_MARKET } from "@/config/assets";
 import { ExchangeError } from "./http";
@@ -102,10 +103,25 @@ const KEY = Symbol.for("funding-rate-scanner.cache.v2");
 const g = globalThis as unknown as Record<symbol, CacheState>;
 const state: CacheState = (g[KEY] ??= { crypto: { cache: null, inflight: null }, tradfi: { cache: null, inflight: null } });
 
+/**
+ * Serverless platforms (Vercel) freeze the function between requests. A refresh started in the
+ * background can be frozen mid-flight; when it resumes much later every timer has expired and all
+ * venues look "timed out". Such a run is detected by its wall-clock time and re-run instead of cached.
+ */
+const FROZEN_RUN_MS = DEADLINE_MS * 3;
+
+async function collectFresh(market: Market): Promise<FundingSnapshot> {
+  const run = () => collect(venuesFor(market).map((v) => v.adapter), ASSETS_BY_MARKET[market], DEADLINE_MS, market);
+  const t0 = Date.now();
+  const snapshot = await run();
+  if (Date.now() - t0 > FROZEN_RUN_MS) return run(); // the process was suspended: results are not trustworthy
+  return snapshot;
+}
+
 function revalidate(market: Market): Promise<FundingSnapshot> {
   const e = state[market];
   if (!e.inflight) {
-    e.inflight = collect(venuesFor(market).map((v) => v.adapter), ASSETS_BY_MARKET[market], DEADLINE_MS, market)
+    e.inflight = collectFresh(market)
       .then((snapshot) => {
         e.cache = { at: Date.now(), snapshot };
         return snapshot;
@@ -117,12 +133,22 @@ function revalidate(market: Market): Promise<FundingSnapshot> {
   return e.inflight;
 }
 
+/** Keep the function alive until background work ends (Next.js `after`); falls back outside a request. */
+function runInBackground(work: Promise<unknown>) {
+  const safe = work.catch(() => {});
+  try {
+    after(() => safe);
+  } catch {
+    /* not in a request scope (tests, scripts): plain fire-and-forget */
+  }
+}
+
 export async function getSnapshot(market: Market = "crypto"): Promise<FundingSnapshot> {
   const e = state[market];
   const age = e.cache ? Date.now() - e.cache.at : Infinity;
   if (e.cache && age < CACHE_TTL_MS) return e.cache.snapshot;
   if (e.cache && age < MAX_STALE_MS) {
-    revalidate(market).catch(() => {}); // background refresh, serve the last snapshot now
+    runInBackground(revalidate(market)); // serve the last snapshot now, refresh in the background
     return e.cache.snapshot;
   }
   return revalidate(market);

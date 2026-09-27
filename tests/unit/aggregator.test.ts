@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { collect } from "@/lib/aggregator";
 import { ExchangeError } from "@/lib/http";
 import { makeFundingRate } from "@/lib/normalize";
@@ -40,5 +40,34 @@ describe("aggregator isolation", () => {
     };
     const snap = await collect([partial], [{ asset: "BTC" }, { asset: "ETH" }, { asset: "NOPE" }]);
     expect(snap.exchanges[0]).toMatchObject({ ok: true, unavailableAssets: ["ETH"], missingAssets: ["NOPE"] });
+  });
+});
+
+describe("serverless freeze protection", () => {
+  it("a run that took far longer than the deadline (frozen process) is re-run, not cached", async () => {
+    vi.resetModules();
+    process.env.EXCHANGE_DEADLINE_MS = "500";
+    let calls = 0;
+    const realNow = Date.now;
+    vi.doMock("@/config/exchanges", () => ({
+      venuesFor: () => [{ adapter: { id: "lighter", fetchFunding: async () => {
+        calls++;
+        if (calls === 1) {
+          // simulate a 20 s suspension during the first run
+          const shift = realNow() + 20_000;
+          Date.now = () => shift + (realNow() - realNow());
+          throw new (await import("@/lib/http")).ExchangeError("lighter", "timeout", "frozen");
+        }
+        Date.now = realNow;
+        return { rates: [], unavailable: [] };
+      } } }],
+    }));
+    const { getSnapshot } = await import("@/lib/aggregator");
+    const snap = await getSnapshot("crypto");
+    Date.now = realNow;
+    expect(calls).toBe(2);
+    expect(snap.exchanges[0].ok).toBe(true);
+    delete process.env.EXCHANGE_DEADLINE_MS;
+    vi.doUnmock("@/config/exchanges");
   });
 });
