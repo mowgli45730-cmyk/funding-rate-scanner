@@ -7,15 +7,15 @@ const fmt = (pct: number) => {
   return Number(f) === 0 ? "0.0000%" : `${pct > 0 ? "+" : "-"}${f}%`;
 };
 
-test("tabs switch between Crypto and TradFi", async ({ page }) => {
+test("tabs switch between Crypto and TradFi", async ({ page, isMobile }) => {
   await page.goto("/");
   await expect(page.getByTestId("tab-crypto")).toHaveAttribute("aria-current", "page");
   await page.getByTestId("tab-tradfi").click();
   await expect(page).toHaveURL(/\/tradfi$/);
-  await expect(page.locator("h1")).toHaveText("TradFi Funding Rate Scanner");
+  await expect(page.locator("h1")).toHaveText("Gold, oil or index perps: where is funding cheapest?");
   await expect(page).toHaveTitle("TradFi Funding Rates — Gold, Silver, Oil, US100, US500 Perps");
   await page.getByTestId("tab-crypto").click();
-  await expect(page.getByTestId("row-BTC")).toBeVisible();
+  await expect(page.getByTestId(isMobile ? "card-BTC" : "row-BTC")).toBeVisible();
 });
 
 test("TradFi page: 5 assets, 5 venues, TradeXYZ values = API (hourly × 8), ETF badges", async ({ page }) => {

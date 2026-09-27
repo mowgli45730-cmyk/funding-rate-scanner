@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { AssetRow, ExchangeId, FundingRate, FundingSnapshot, Market } from "@/lib/types";
 import { formatPercent } from "@/lib/normalize";
 
@@ -66,8 +66,8 @@ function utc(ts: number | null): string {
   return new Date(ts).toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
-function tone(pct: number | undefined): string {
-  if (pct === undefined) return "na";
+function tone(pct: number | null | undefined): string {
+  if (pct === undefined || pct === null) return "na";
   if (pct > 0) return "pos";
   if (pct < 0) return "neg";
   return "zero";
@@ -88,23 +88,46 @@ function cellTitle(r: FundingRate, exName: string): string {
   ].join("\n");
 }
 
-/** Highest / Lowest cell: exchange name(s) + value. "Tie" when every exchange shows the same rate. */
-function ExtremeCell({ testId, row, ids, exName, className = "" }: { testId: string; row: AssetRow; ids: ExchangeId[]; exName: Record<ExchangeId, string>; className?: string }) {
-  if (ids.length === 0) return <td className={`num ${className}`} data-testid={testId}>N/A</td>;
-  const value = formatPercent(row.rates[ids[0]]!.fundingRate8hPercent);
-  // Several venues can share the max/min (e.g. the 0.0100 % baseline): show the first + a count, list all on hover.
-  // Several venues often share the same rate (e.g. the 0.0100 % default): say "N venues" instead of favouring one.
+/** Label for the venue(s) at the max / min: a name, "N venues" (hover lists them) or "All equal". */
+function extremeLabel(row: AssetRow, ids: ExchangeId[], exName: Record<ExchangeId, string>) {
   const label = row.tie ? "All equal" : ids.length > 1 ? `${ids.length} venues` : exName[ids[0]];
   const title = row.tie ? "All venues show the same rate" : ids.map((id) => exName[id]).join(", ");
+  return { label, title };
+}
+
+/** Highest / Lowest table cell. */
+function ExtremeCell({ testId, row, ids, exName, kind }: { testId: string; row: AssetRow; ids: ExchangeId[]; exName: Record<ExchangeId, string>; kind: "hi" | "lo" }) {
+  if (ids.length === 0) return <td className={`num extreme ${kind}`} data-testid={testId}>N/A</td>;
+  const v = row.rates[ids[0]]!.fundingRate8hPercent;
+  const { label, title } = extremeLabel(row, ids, exName);
   return (
-    <td className={`num ${className}`} data-testid={testId} title={title}>
+    <td className={`num extreme ${kind}`} data-testid={testId} title={title}>
       <span className={`ex ${row.tie ? "tie" : ""}`}>{label}</span>
-      <span className="sub">{value}</span>
+      <span className={`sub mono ${tone(v)}`}>{formatPercent(v)}</span>
     </td>
   );
 }
 
-export default function Scanner({ initial, exchanges, market = "crypto" }: { initial: FundingSnapshot | null; exchanges: ExchangeView[]; market?: Market }) {
+/** Heat tint of a cell: stronger colour for larger |rate| (0.03 %/8h and above = full). */
+function heat(v: number | undefined): CSSProperties | undefined {
+  if (v === undefined || v === 0) return undefined;
+  const a = Math.min(Math.abs(v) / 0.03, 1) * 0.22 + 0.05;
+  return { background: v > 0 ? `rgba(61, 220, 151, ${a.toFixed(3)})` : `rgba(255, 138, 91, ${a.toFixed(3)})` };
+}
+
+const MOBILE_INITIAL_CARDS = 6;
+
+export default function Scanner({
+  initial,
+  exchanges,
+  market = "crypto",
+  hero,
+}: {
+  initial: FundingSnapshot | null;
+  exchanges: ExchangeView[];
+  market?: Market;
+  hero?: ReactNode;
+}) {
   const [snapshot, setSnapshot] = useState<FundingSnapshot | null>(initial);
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(initial ? null : "Could not load funding data.");
@@ -112,6 +135,7 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
   const [sortKey, setSortKey] = useState<SortKey>("default");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   // Start from the snapshot time so server and client render identical HTML (no hydration mismatch).
   const [now, setNow] = useState(() => initial?.fetchedAt ?? 0);
   const inflight = useRef(false);
@@ -161,12 +185,30 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
   }, [refresh, initial]);
 
   const exName = useMemo(() => Object.fromEntries(exchanges.map((e) => [e.id, e.name])) as Record<ExchangeId, string>, [exchanges]);
+  const exById = useMemo(() => Object.fromEntries(exchanges.map((e) => [e.id, e])) as Record<ExchangeId, ExchangeView>, [exchanges]);
 
   const rows = useMemo(() => {
     if (!snapshot) return [];
     const q = query.trim().toUpperCase();
     return [...snapshot.rows].filter((r) => !q || r.asset.includes(q) || (r.label ?? "").toUpperCase().includes(q)).sort((a, b) => compareRows(a, b, sortKey, sortDir));
   }, [snapshot, query, sortKey, sortDir]);
+
+  /** Three headline numbers, computed only from the live snapshot (nothing invented). */
+  const stats = useMemo(() => {
+    if (!snapshot) return null;
+    let widest: { row: AssetRow; gap: number } | null = null;
+    let mostNeg: { row: AssetRow; ex: ExchangeId; v: number } | null = null;
+    for (const row of snapshot.rows) {
+      const present = Object.values(row.rates);
+      if (present.length >= 2 && row.highest.length && row.lowest.length) {
+        const gap = row.rates[row.highest[0]]!.fundingRate8hPercent - row.rates[row.lowest[0]]!.fundingRate8hPercent;
+        if (!widest || gap > widest.gap) widest = { row, gap };
+      }
+      for (const r of present) if (r && (!mostNeg || r.fundingRate8hPercent < mostNeg.v)) mostNeg = { row, ex: r.exchange, v: r.fundingRate8hPercent };
+    }
+    const live = snapshot.exchanges.filter((e) => e.ok).length;
+    return { widest, mostNeg, live, total: snapshot.exchanges.length };
+  }, [snapshot]);
 
   const onSort = (key: SortKey) => {
     if (key === sortKey) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -180,14 +222,56 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
   const arrow = (key: SortKey) => (sortKey === key ? (sortDir === "asc" ? "▲" : "▼") : "");
 
   const down = snapshot?.exchanges.filter((e) => !e.ok) ?? [];
+  const name = (r: AssetRow) => r.label ?? r.asset;
+  const cards = showAll || query ? rows : rows.slice(0, MOBILE_INITIAL_CARDS);
+
+  const tradeLink = (id: ExchangeId, className: string, label: string, testId?: string) => {
+    const e = exById[id];
+    if (!e) return null;
+    return (
+      <a className={className} href={e.tradeUrl} target="_blank" rel={e.isAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"} data-testid={testId}>
+        {label}
+      </a>
+    );
+  };
 
   return (
     <section className="scanner" aria-label="Funding rate table">
+      <div className="hero">
+        {hero}
+        {stats && (
+          <div className="stats" data-testid="stats">
+            <div className="stat">
+              <span className="stat-label">Widest spread</span>
+              <span className="stat-value mono amber">{stats.widest ? formatPercent(stats.widest.gap).replace("+", "") : "N/A"}</span>
+              <span className="stat-sub">
+                {stats.widest
+                  ? `${name(stats.widest.row)} · ${extremeLabel(stats.widest.row, stats.widest.row.highest, exName).label} vs ${extremeLabel(stats.widest.row, stats.widest.row.lowest, exName).label}`
+                  : "—"}
+              </span>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Lowest rate</span>
+              <span className={`stat-value mono ${tone(stats.mostNeg?.v)}`}>{stats.mostNeg ? formatPercent(stats.mostNeg.v) : "N/A"}</span>
+              <span className="stat-sub">{stats.mostNeg ? `${name(stats.mostNeg.row)} on ${exName[stats.mostNeg.ex]}` : "—"}</span>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Venues live</span>
+              <span className={`stat-value mono ${stats.live === stats.total ? "pos" : "neg"}`}>
+                {stats.live} / {stats.total}
+              </span>
+              <span className="stat-sub">official public APIs</span>
+            </div>
+          </div>
+        )}
+      </div>
+
       <div className="toolbar">
         <label className="search">
           <span className="sr-only">{market === "tradfi" ? "Search an asset" : "Search a crypto"}</span>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
-            <path fill="currentColor" d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0-2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Z" />
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
+            <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <input
             type="search"
@@ -227,6 +311,11 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
           </select>
         </label>
 
+        <div className="key" aria-hidden="true">
+          <span><i className="sw pos" />Longs pay shorts</span>
+          <span><i className="sw neg" />Shorts pay longs</span>
+        </div>
+
         <div className="updated" aria-live="polite">
           <span className={`dot ${loading ? "busy" : ""}`} aria-hidden="true" />
           <span data-testid="last-updated">
@@ -252,6 +341,7 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
         </p>
       )}
 
+      {/* ── Desktop / tablet: comparison table ── */}
       <div className="table-wrap">
         <table>
           <thead>
@@ -259,36 +349,29 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
               <th aria-sort={ariaSort("asset")} className="col-asset">
                 <button type="button" onClick={() => onSort("asset")}>Asset <i>{arrow("asset")}</i></button>
               </th>
-              {/* Mobile only: Highest / Lowest right after the asset, so the answer is visible without scrolling. */}
-              <th className="num m-only">Highest</th>
-              <th className="num m-only">Lowest</th>
               {exchanges.map((e) => (
-                <th key={e.id} aria-sort={ariaSort(e.id)} className="num">
+                <th key={e.id} aria-sort={ariaSort(e.id)} className="num venue">
                   <button type="button" onClick={() => onSort(e.id)} data-testid={`sort-${e.id}`}>
                     <span className="logo" style={{ background: e.logo.bg, color: e.logo.fg }} aria-hidden="true">{e.logo.text}</span>
-                    {e.name} <i>{arrow(e.id)}</i>
+                    <span className="venue-name">{e.name}</span> <i>{arrow(e.id)}</i>
                   </button>
-                  <a
-                    className="trade"
-                    href={e.tradeUrl}
-                    target="_blank"
-                    rel={e.isAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
-                    data-testid={`trade-${e.id}`}
-                  >
-                    Trade ↗
-                  </a>
                   {e.volume24h !== null && (
                     <span className="vol" title={e.selectionNote ?? undefined} data-testid={`vol-${e.id}`}>
                       24h vol {compactUsd(e.volume24h)}
                     </span>
                   )}
+                  <a className="trade" href={e.tradeUrl} target="_blank" rel={e.isAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"} data-testid={`trade-${e.id}`}>
+                    Trade ↗
+                  </a>
                 </th>
               ))}
-              <th aria-sort={ariaSort("highest")} className="num d-only">
+              <th aria-sort={ariaSort("highest")} className="num extreme-head">
                 <button type="button" onClick={() => onSort("highest")} data-testid="sort-highest">Highest <i>{arrow("highest")}</i></button>
+                <span className="hint pos">best to short</span>
               </th>
-              <th aria-sort={ariaSort("lowest")} className="num d-only">
+              <th aria-sort={ariaSort("lowest")} className="num extreme-head lo-head">
                 <button type="button" onClick={() => onSort("lowest")} data-testid="sort-lowest">Lowest <i>{arrow("lowest")}</i></button>
+                <span className="hint neg">best to long</span>
               </th>
             </tr>
           </thead>
@@ -300,40 +383,42 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
                   <tr data-testid={`row-${row.asset}`} className={open ? "open" : ""}>
                     <th scope="row" className="col-asset">
                       <button type="button" onClick={() => setExpanded(open ? null : row.asset)} aria-expanded={open} title="Show details">
-                        {row.label ?? row.asset} <span className="chev" aria-hidden="true">{open ? "−" : "+"}</span>
+                        {name(row)} <span className="chev" aria-hidden="true">{open ? "−" : "+"}</span>
                       </button>
                     </th>
-                    <ExtremeCell className="m-only" testId={`m-hi-${row.asset}`} row={row} ids={row.highest} exName={exName} />
-                    <ExtremeCell className="m-only" testId={`m-lo-${row.asset}`} row={row} ids={row.lowest} exName={exName} />
                     {exchanges.map((e) => {
                       const r = row.rates[e.id];
                       const status = snapshot?.exchanges.find((s) => s.exchange === e.id);
                       const why = !status?.ok || status.unavailableAssets.includes(row.asset) ? `${e.name} data temporarily unavailable` : `Not listed on ${e.name}`;
-                      // Highlight only a unique highest / lowest venue, so the table stays readable when many tie.
+                      // Ring only a unique highest / lowest venue, so the table stays readable when many tie.
                       const hi = !row.tie && row.highest.length === 1 && row.highest[0] === e.id;
                       const lo = !row.tie && row.lowest.length === 1 && row.lowest[0] === e.id;
                       return (
                         <td key={e.id} className="num" data-testid={`cell-${row.asset}-${e.id}`} title={r ? cellTitle(r, e.name) : why}>
-                          <span className={`rate ${tone(r?.fundingRate8hPercent)} ${hi ? "is-hi" : ""} ${lo ? "is-lo" : ""}`}>
+                          <span className={`rate ${tone(r?.fundingRate8hPercent)} ${hi ? "is-hi" : ""} ${lo ? "is-lo" : ""}`} style={heat(r?.fundingRate8hPercent)}>
                             {r ? formatPercent(r.fundingRate8hPercent) : "N/A"}
                           </span>
-                          {r && (
-                            <span className="sub">
-                              {r.proxy && <b className="badge proxy" title={`This venue lists a proxy, not the exact asset: ${r.proxy}`}>{r.proxy.startsWith("ETF") ? "ETF" : "IDX"}</b>}
-                              {r.fundingIntervalHours !== 8 && <b className="badge">{r.fundingIntervalHours}h</b>}
-                              {r.intervalAssumed && <b className="badge" title="Funding interval could not be read from the API; 8h assumed">8h?</b>}
-                              {r.nextFundingTime ? countdown(r.nextFundingTime, now) : <span title="This venue's API does not publish the next funding time">—</span>}
-                            </span>
-                          )}
+                          <span className="sub mono">
+                            {r ? (
+                              <>
+                                {r.proxy && <b className="badge proxy" title={`This venue lists a proxy, not the exact asset: ${r.proxy}`}>{r.proxy.startsWith("ETF") ? "ETF" : "IDX"}</b>}
+                                {r.intervalAssumed && <b className="badge" title="Funding interval could not be read from the API; 8h assumed">8h?</b>}
+                                <span>{r.fundingIntervalHours}h · </span>
+                                {r.nextFundingTime ? countdown(r.nextFundingTime, now) : <span title="This venue's API does not publish the next funding time">—</span>}
+                              </>
+                            ) : (
+                              <span>{!status?.ok || status.unavailableAssets.includes(row.asset) ? "unavailable" : "not listed"}</span>
+                            )}
+                          </span>
                         </td>
                       );
                     })}
-                    <ExtremeCell className="d-only" testId={`hi-${row.asset}`} row={row} ids={row.highest} exName={exName} />
-                    <ExtremeCell className="d-only" testId={`lo-${row.asset}`} row={row} ids={row.lowest} exName={exName} />
+                    <ExtremeCell kind="hi" testId={`hi-${row.asset}`} row={row} ids={row.highest} exName={exName} />
+                    <ExtremeCell kind="lo" testId={`lo-${row.asset}`} row={row} ids={row.lowest} exName={exName} />
                   </tr>
                   {open && (
                     <tr className="details">
-                      <td colSpan={exchanges.length + 5}>
+                      <td colSpan={exchanges.length + 3}>
                         <dl>
                           {exchanges.map((e) => {
                             const r = row.rates[e.id];
@@ -364,7 +449,7 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
             })}
             {snapshot && rows.length === 0 && (
               <tr>
-                <td colSpan={exchanges.length + 5} className="empty" data-testid="empty">
+                <td colSpan={exchanges.length + 3} className="empty" data-testid="empty">
                   No asset matches “{query}”.
                 </td>
               </tr>
@@ -373,11 +458,60 @@ export default function Scanner({ initial, exchanges, market = "crypto" }: { ini
         </table>
       </div>
 
+      {/* ── Mobile: one card per asset, the answer first ── */}
+      <div className="cards" data-testid="cards">
+        {cards.map((row) => {
+          const hiV = row.highest.length ? row.rates[row.highest[0]]!.fundingRate8hPercent : null;
+          const loV = row.lowest.length ? row.rates[row.lowest[0]]!.fundingRate8hPercent : null;
+          const hi = extremeLabel(row, row.highest, exName);
+          const lo = extremeLabel(row, row.lowest, exName);
+          return (
+            <article key={row.asset} className="card" data-testid={`card-${row.asset}`}>
+              <div className="card-head">
+                <h2>{name(row)}</h2>
+                {hiV !== null && loV !== null && Object.keys(row.rates).length >= 2 && <span className="mono amber">spread {formatPercent(hiV - loV).replace("+", "")}</span>}
+              </div>
+              <div className="card-best">
+                <div className="best hi" data-testid={`m-hi-${row.asset}`} title={hi.title}>
+                  <span className="best-label">Highest · best to short</span>
+                  <span className="ex">{hiV === null ? "N/A" : hi.label}</span>
+                  <span className={`mono ${tone(hiV ?? undefined)}`}>{formatPercent(hiV)}</span>
+                  {row.highest.length === 1 && !row.tie && tradeLink(row.highest[0], "best-trade", `Trade on ${exName[row.highest[0]]} ↗`)}
+                </div>
+                <div className="best lo" data-testid={`m-lo-${row.asset}`} title={lo.title}>
+                  <span className="best-label">Lowest · best to long</span>
+                  <span className="ex">{loV === null ? "N/A" : lo.label}</span>
+                  <span className={`mono ${tone(loV ?? undefined)}`}>{formatPercent(loV)}</span>
+                  {row.lowest.length === 1 && !row.tie && tradeLink(row.lowest[0], "best-trade", `Trade on ${exName[row.lowest[0]]} ↗`)}
+                </div>
+              </div>
+              <div className="card-grid">
+                {exchanges.map((e) => {
+                  const r = row.rates[e.id];
+                  return (
+                    <div key={e.id} className="mini" title={r ? cellTitle(r, e.name) : undefined}>
+                      <span className="mini-venue">{e.name}{r?.proxy ? " · " + (r.proxy.startsWith("ETF") ? "ETF" : "IDX") : ""}</span>
+                      <span className={`mono ${tone(r?.fundingRate8hPercent)}`}>{r ? formatPercent(r.fundingRate8hPercent) : "N/A"}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          );
+        })}
+        {snapshot && rows.length === 0 && <p className="empty">No asset matches “{query}”.</p>}
+        {!showAll && !query && rows.length > MOBILE_INITIAL_CARDS && (
+          <button type="button" className="more" onClick={() => setShowAll(true)} data-testid="show-more">
+            Show {rows.length - MOBILE_INITIAL_CARDS} more assets
+          </button>
+        )}
+      </div>
+
       <p className="legend">
         All rates are converted to an <strong>8-hour</strong> basis so venues are directly comparable (venues settle every
-        1h, 2h, 4h or 8h, and some APIs report hourly, 8h or annualized values). The badge (<b className="badge">1h</b>,{" "}
-        <b className="badge">4h</b>…) shows how often a venue settles; the time is the countdown to the next settlement.
-        Tap an asset to see the exact API value, settlement interval and data timestamp. Positive = longs pay shorts.
+        1h, 2h, 4h or 8h, and some APIs report hourly, 8h or annualized values). Under each rate: how often the venue settles
+        and the countdown to the next payment. Highest = where shorts earn the most; lowest = where longs pay the least.
+        Tap an asset to see the exact API value and data timestamp.
         {market === "tradfi" && (
           <>
             {" "}

@@ -31,8 +31,9 @@ test("SEO basics: title, description, H1, OG, favicon", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Funding Rate Scanner — Compare Crypto Funding Rates");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "Compare real-time crypto perpetual funding rates across major exchanges.");
-  await expect(page.locator("h1")).toHaveText("Funding Rate Scanner");
-  await expect(page.getByText("Compare perpetual funding rates across major crypto exchanges.")).toBeVisible();
+  await expect(page.locator("h1")).toHaveText("Where is your long or short cheapest to hold?");
+  await expect(page.getByText(/Compare perpetual funding rates across major crypto exchanges/)).toBeVisible();
+  await expect(page.locator(".brand-name")).toHaveText("Funding Rate Scanner");
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
   await expect(page.locator('link[rel="icon"]')).toHaveCount(1);
 });
@@ -93,13 +94,15 @@ test("highest / lowest are consistent with the row values", async ({ page }) => 
   }
 });
 
-test("search filters assets", async ({ page }) => {
+test("search filters assets", async ({ page, isMobile }) => {
   await page.goto("/");
   await page.getByTestId("search").fill("sol");
   await expect(page.locator("tbody tr[data-testid^=row-]")).toHaveCount(1);
-  await expect(page.getByTestId("row-SOL")).toBeVisible();
+  await expect(page.getByTestId(isMobile ? "card-SOL" : "row-SOL")).toBeVisible();
+  if (isMobile) await expect(page.locator("[data-testid^=card-]")).toHaveCount(1);
   await page.getByTestId("search").fill("zzzz");
-  await expect(page.getByTestId("empty")).toBeVisible();
+  if (!isMobile) await expect(page.getByTestId("empty")).toBeVisible();
+  else await expect(page.getByTestId("cards")).toContainText("No asset matches");
   await page.getByTestId("search").fill("");
   await expect(page.locator("tbody tr[data-testid^=row-]")).toHaveCount(10);
 });
@@ -215,11 +218,22 @@ test("responsive: no page-level horizontal overflow, table scrolls inside its co
   await page.goto("/");
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
-  await expect(page.getByTestId("row-BTC")).toBeVisible();
+  if (test.info().project.name === "mobile") {
+    // Mobile: cards instead of the table, answer first, 6 cards then "Show more"
+    await expect(page.getByTestId("card-BTC")).toBeVisible();
+    await expect(page.getByTestId("m-hi-BTC")).toBeVisible();
+    await expect(page.locator("[data-testid^=card-]")).toHaveCount(6);
+    await page.getByTestId("show-more").click();
+    await expect(page.locator("[data-testid^=card-]")).toHaveCount(10);
+  } else {
+    await expect(page.getByTestId("row-BTC")).toBeVisible();
+    await expect(page.getByTestId("stats")).toContainText("Widest spread");
+  }
   await page.screenshot({ path: `test-results/screenshot-${test.info().project.name}.png`, fullPage: true });
 });
 
-test("row details show API value, interval, next funding and timestamp", async ({ page }) => {
+test("row details show API value, interval, next funding and timestamp", async ({ page, isMobile }) => {
+  test.skip(isMobile, "desktop table only (mobile shows cards)");
   await page.goto("/");
   await page.getByTestId("row-BTC").getByRole("button").first().click();
   await expect(page.locator(".details")).toContainText("API value");
