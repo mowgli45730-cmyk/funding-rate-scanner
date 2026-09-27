@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { AssetRow, ExchangeId, FundingRate, FundingSnapshot } from "@/lib/types";
+import type { AssetRow, ExchangeId, FundingRate, FundingSnapshot, Market } from "@/lib/types";
 import { formatPercent } from "@/lib/normalize";
 
 export interface ExchangeView {
@@ -93,7 +93,8 @@ function ExtremeCell({ testId, row, ids, exName, className = "" }: { testId: str
   if (ids.length === 0) return <td className={`num ${className}`} data-testid={testId}>N/A</td>;
   const value = formatPercent(row.rates[ids[0]]!.fundingRate8hPercent);
   // Several venues can share the max/min (e.g. the 0.0100 % baseline): show the first + a count, list all on hover.
-  const label = row.tie ? "Tie" : ids.length > 1 ? `${exName[ids[0]]} +${ids.length - 1}` : exName[ids[0]];
+  // Several venues often share the same rate (e.g. the 0.0100 % default): say "N venues" instead of favouring one.
+  const label = row.tie ? "All equal" : ids.length > 1 ? `${ids.length} venues` : exName[ids[0]];
   const title = row.tie ? "All venues show the same rate" : ids.map((id) => exName[id]).join(", ");
   return (
     <td className={`num ${className}`} data-testid={testId} title={title}>
@@ -103,7 +104,7 @@ function ExtremeCell({ testId, row, ids, exName, className = "" }: { testId: str
   );
 }
 
-export default function Scanner({ initial, exchanges }: { initial: FundingSnapshot | null; exchanges: ExchangeView[] }) {
+export default function Scanner({ initial, exchanges, market = "crypto" }: { initial: FundingSnapshot | null; exchanges: ExchangeView[]; market?: Market }) {
   const [snapshot, setSnapshot] = useState<FundingSnapshot | null>(initial);
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(initial ? null : "Could not load funding data.");
@@ -121,7 +122,7 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
     inflight.current = true;
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/funding", { cache: "no-store" });
+      const res = await fetch(`/api/v1/funding?market=${market}`, { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as FundingSnapshot;
       setSnapshot(data);
@@ -138,7 +139,7 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
       inflight.current = false;
       setLoading(false);
     }
-  }, []);
+  }, [market]);
 
   useEffect(() => {
     setNow(Date.now());
@@ -164,7 +165,7 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
   const rows = useMemo(() => {
     if (!snapshot) return [];
     const q = query.trim().toUpperCase();
-    return [...snapshot.rows].filter((r) => !q || r.asset.includes(q)).sort((a, b) => compareRows(a, b, sortKey, sortDir));
+    return [...snapshot.rows].filter((r) => !q || r.asset.includes(q) || (r.label ?? "").toUpperCase().includes(q)).sort((a, b) => compareRows(a, b, sortKey, sortDir));
   }, [snapshot, query, sortKey, sortDir]);
 
   const onSort = (key: SortKey) => {
@@ -184,13 +185,13 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
     <section className="scanner" aria-label="Funding rate table">
       <div className="toolbar">
         <label className="search">
-          <span className="sr-only">Search a crypto</span>
+          <span className="sr-only">{market === "tradfi" ? "Search an asset" : "Search a crypto"}</span>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
             <path fill="currentColor" d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0-2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Z" />
           </svg>
           <input
             type="search"
-            placeholder="Search a crypto (e.g. BTC)"
+            placeholder={market === "tradfi" ? "Search an asset (e.g. Gold)" : "Search a crypto (e.g. BTC)"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
@@ -299,7 +300,7 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
                   <tr data-testid={`row-${row.asset}`} className={open ? "open" : ""}>
                     <th scope="row" className="col-asset">
                       <button type="button" onClick={() => setExpanded(open ? null : row.asset)} aria-expanded={open} title="Show details">
-                        {row.asset} <span className="chev" aria-hidden="true">{open ? "−" : "+"}</span>
+                        {row.label ?? row.asset} <span className="chev" aria-hidden="true">{open ? "−" : "+"}</span>
                       </button>
                     </th>
                     <ExtremeCell className="m-only" testId={`m-hi-${row.asset}`} row={row} ids={row.highest} exName={exName} />
@@ -318,9 +319,10 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
                           </span>
                           {r && (
                             <span className="sub">
+                              {r.proxy && <b className="badge proxy" title={`This venue lists a proxy, not the exact asset: ${r.proxy}`}>{r.proxy.startsWith("ETF") ? "ETF" : "IDX"}</b>}
                               {r.fundingIntervalHours !== 8 && <b className="badge">{r.fundingIntervalHours}h</b>}
                               {r.intervalAssumed && <b className="badge" title="Funding interval could not be read from the API; 8h assumed">8h?</b>}
-                              {countdown(r.nextFundingTime, now)}
+                              {r.nextFundingTime ? countdown(r.nextFundingTime, now) : <span title="This venue's API does not publish the next funding time">—</span>}
                             </span>
                           )}
                         </td>
@@ -340,7 +342,7 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
                                 <dt>{e.name}</dt>
                                 {r ? (
                                   <dd>
-                                    <span>Symbol: {r.symbol}</span>
+                                    <span>Symbol: {r.symbol}{r.proxy ? ` (${r.proxy})` : ""}</span>
                                     <span>API value: {r.apiValue} ({basisLabel(r)})</span>
                                     <span>Settles every {r.fundingIntervalHours}h{r.intervalAssumed ? " (interval assumed)" : ""}</span>
                                     <span>8h-equivalent: {formatPercent(r.fundingRate8hPercent)}</span>
@@ -376,6 +378,15 @@ export default function Scanner({ initial, exchanges }: { initial: FundingSnapsh
         1h, 2h, 4h or 8h, and some APIs report hourly, 8h or annualized values). The badge (<b className="badge">1h</b>,{" "}
         <b className="badge">4h</b>…) shows how often a venue settles; the time is the countdown to the next settlement.
         Tap an asset to see the exact API value, settlement interval and data timestamp. Positive = longs pay shorts.
+        {market === "tradfi" && (
+          <>
+            {" "}
+            <b className="badge proxy">ETF</b> = the venue lists an ETF (SPY for the S&amp;P 500, QQQ for the Nasdaq-100) instead of the
+            index; <b className="badge proxy">IDX</b> = TradeXYZ&apos;s own XYZ U.S. 100 index. Funding stays comparable, the
+            underlying is not strictly identical. When US markets are closed (weekends, holidays) many venues pause or zero out
+            funding.
+          </>
+        )}
       </p>
     </section>
   );

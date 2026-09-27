@@ -1,0 +1,157 @@
+{
+ "total_volume_24h": "945804243.251608",
+ "cumulative_volume": "361602274233.513612",
+ "tvl": "259000775.313872701125",
+ "open_interest": "2130582784.9036196774200956500",
+ "num_markets": 553,
+ "loss_refund": {
+  "pool_size": "0",
+  "refunded_24h": "0"
+ },
+ "listings": [
+  {
+   "ticker": "CL",
+   "name": "WTI Crude Oil",
+   "mark_price": "94.284157321908",
+   "volume_24h": "7876818.093567",
+   "open_interest": {
+    "long_open_interest": "7112971.2530538820692075600000",
+    "short_open_interest": "7335769.8067257248032013500000"
+   },
+   "funding_rate": "0",
+   "funding_interval_s": 14400,
+   "base_spread_bps": "4.5076501935415442225084390000",
+   "quotes": {
+    "updated_at": "2026-09-27T13:02:01.573351380Z",
+    "base": {
+     "bid": "94.2648",
+     "ask": "94.3073"
+    },
+    "size_1k": {
+     "bid": "94.2648",
+     "ask": "94.3073"
+    },
+    "size_100k": {
+     "bid": "94.2467",
+     "ask": "94.3133"
+    }
+   }
+  },
+  {
+   "ticker": "XAG",
+   "name": "Silver",
+   "mark_price": "64.1176264729556",
+   "volume_24h": "5599098.074945",
+   "open_interest": {
+    "long_open_interest": "3585163.0191174138368520000000",
+    "short_open_interest": "3021004.4218298111659698000000"
+   },
+   "funding_rate": "0",
+   "funding_interval_s": 14400,
+   "base_spread_bps": "5.1935796491228078360439130000",
+   "quotes": {
+    "updated_at": "2026-09-27T13:01:53.168937182Z",
+    "base": {
+     "bid": "64.0916",
+     "ask": "64.1249"
+    },
+    "size_1k": {
+     "bid": "64.0916",
+     "ask": "64.1249"
+    },
+    "size_100k": {
+     "bid": "64.0862",
+     "ask": "64.1249"
+    }
+   }
+  },
+  {
+   "ticker": "US500",
+   "name": "State Street SPDR S&P 500 ETF Trust",
+   "mark_price": "771.066327372352",
+   "volume_24h": "7986438.772484",
+   "open_interest": {
+    "long_open_interest": "11660159.416831461465730800000",
+    "short_open_interest": "10428032.870947495207412400000"
+   },
+   "funding_rate": "0",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "3.7869634509275057282072720000",
+   "quotes": {
+    "updated_at": "2026-09-27T13:01:59.941580250Z",
+    "base": {
+     "bid": "770.916",
+     "ask": "771.208"
+    },
+    "size_1k": {
+     "bid": "770.916",
+     "ask": "771.208"
+    },
+    "size_100k": {
+     "bid": "770.735",
+     "ask": "771.323"
+    }
+   }
+  },
+  {
+   "ticker": "QQQ",
+   "name": "Invesco QQQ Trust, Series 1",
+   "mark_price": "745.249296330922",
+   "volume_24h": "2987863.496248",
+   "open_interest": {
+    "long_open_interest": "12042747.954216635100520400000",
+    "short_open_interest": "4925545.2511069816154839000000"
+   },
+   "funding_rate": "0",
+   "funding_interval_s": 28800,
+   "base_spread_bps": "3.7973870138930813489671160000",
+   "quotes": {
+    "updated_at": "2026-09-27T13:01:44.948604718Z",
+    "base": {
+     "bid": "745.005",
+     "ask": "745.288"
+    },
+    "size_1k": {
+     "bid": "745.005",
+     "ask": "745.288"
+    },
+    "size_100k": {
+     "bid": "744.759",
+     "ask": "745.33"
+    }
+   }
+  },
+  {
+   "ticker": "XAU",
+   "name": "Gold",
+   "mark_price": "4286.382066062402",
+   "volume_24h": "23512377.223909",
+   "open_interest": {
+    "long_open_interest": "19495229.980491264001104300000",
+    "short_open_interest": "28226937.048911975378097960000"
+   },
+   "funding_rate": "0",
+   "funding_interval_s": 14400,
+   "base_spread_bps": "3.0795201632891097913553170000",
+   "quotes": {
+    "updated_at": "2026-09-27T13:02:00.987676016Z",
+    "base": {
+     "bid": "4285.52",
+     "ask": "4286.84"
+    },
+    "size_1k": {
+     "bid": "4285.52",
+     "ask": "4286.84"
+    },
+    "size_100k": {
+     "bid": "4285.5",
+     "ask": "4286.84"
+    },
+    "size_1m": {
+     "bid": "4285.01",
+     "ask": "4287.16"
+    }
+   }
+  }
+ ]
+}

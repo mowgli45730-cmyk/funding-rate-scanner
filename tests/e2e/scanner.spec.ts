@@ -73,6 +73,7 @@ test("displayed values match the recorded API data (units + 8h normalization)", 
 });
 
 test("highest / lowest are consistent with the row values", async ({ page }) => {
+  await page.goto("/");
   const res = await page.request.get("/api/v1/funding");
   const snap = await res.json();
   for (const row of snap.rows) {
@@ -84,6 +85,11 @@ test("highest / lowest are consistent with the row values", async ({ page }) => 
     for (const ex of row.highest) expect(row.rates[ex].fundingRate8hPercent).toBe(max);
     for (const ex of row.lowest) expect(row.rates[ex].fundingRate8hPercent).toBe(min);
     expect(row.highest).toEqual(vals.filter((v) => v[1] === max).map((v) => v[0]));
+    const label = await page.getByTestId(`hi-${row.asset}`).locator(".ex").textContent().catch(() => null);
+    if (label !== null) {
+      if (row.tie) expect(label).toBe("All equal");
+      else if (row.highest.length > 1) expect(label).toBe(`${row.highest.length} venues`);
+    }
   }
 });
 
@@ -201,6 +207,8 @@ test("affiliate links: configured links are used and marked sponsored; invalid l
   await expect(page.getByTestId("trade-grvt")).toHaveAttribute("href", "https://grvt.io");
   await expect(page.getByTestId("trade-grvt")).not.toHaveAttribute("rel", /sponsored/);
   await expect(page.getByText(/Some exchange links may be affiliate links/)).toBeVisible();
+  await expect(page.getByTestId("vol-hyperliquid")).toHaveText("24h vol $3.0B");
+  await expect(page.getByTestId("vol-hyperliquid")).toHaveAttribute("title", /7d \$56\.03B · 30d \$209\.12B · Open interest \$8\.46B/);
 });
 
 test("responsive: no page-level horizontal overflow, table scrolls inside its container", async ({ page }) => {

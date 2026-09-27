@@ -1,0 +1,127 @@
+{
+ "status": 200,
+ "body": {
+  "result": [
+   {
+    "instrument": "CL_USDT_Perp",
+    "instrument_hash": "0x037301",
+    "base": "CL",
+    "quote": "USDT",
+    "kind": "PERPETUAL",
+    "venues": [
+     "ORDERBOOK",
+     "RFQ"
+    ],
+    "settlement_period": "PERPETUAL",
+    "base_decimals": 9,
+    "quote_decimals": 6,
+    "tick_size": "0.01",
+    "min_size": "0.01",
+    "create_time": "1787802370345414489",
+    "max_position_size": "192307.0",
+    "funding_interval_hours": 4,
+    "adjusted_funding_rate_cap": "0.5",
+    "adjusted_funding_rate_floor": "-0.5",
+    "min_notional": "5.0",
+    "asset_class": "UNSPECIFIED",
+    "status": "ACTIVE"
+   },
+   {
+    "instrument": "QQQ_USDT_Perp",
+    "instrument_hash": "0x037501",
+    "base": "QQQ",
+    "quote": "USDT",
+    "kind": "PERPETUAL",
+    "venues": [
+     "ORDERBOOK",
+     "RFQ"
+    ],
+    "settlement_period": "PERPETUAL",
+    "base_decimals": 9,
+    "quote_decimals": 6,
+    "tick_size": "0.01",
+    "min_size": "0.01",
+    "create_time": "1787802370345461470",
+    "max_position_size": "27322.0",
+    "funding_interval_hours": 8,
+    "adjusted_funding_rate_cap": "2.0",
+    "adjusted_funding_rate_floor": "-2.0",
+    "min_notional": "5.0",
+    "asset_class": "UNSPECIFIED",
+    "status": "ACTIVE"
+   },
+   {
+    "instrument": "SPY_USDT_Perp",
+    "instrument_hash": "0x037601",
+    "base": "SPY",
+    "quote": "USDT",
+    "kind": "PERPETUAL",
+    "venues": [
+     "ORDERBOOK",
+     "RFQ"
+    ],
+    "settlement_period": "PERPETUAL",
+    "base_decimals": 9,
+    "quote_decimals": 6,
+    "tick_size": "0.01",
+    "min_size": "0.01",
+    "create_time": "1787802370345469330",
+    "max_position_size": "25700.0",
+    "funding_interval_hours": 8,
+    "adjusted_funding_rate_cap": "2.0",
+    "adjusted_funding_rate_floor": "-2.0",
+    "min_notional": "5.0",
+    "asset_class": "UNSPECIFIED",
+    "status": "ACTIVE"
+   },
+   {
+    "instrument": "XAG_USDT_Perp",
+    "instrument_hash": "0x035601",
+    "base": "XAG",
+    "quote": "USDT",
+    "kind": "PERPETUAL",
+    "venues": [
+     "ORDERBOOK",
+     "RFQ"
+    ],
+    "settlement_period": "PERPETUAL",
+    "base_decimals": 6,
+    "quote_decimals": 6,
+    "tick_size": "0.01",
+    "min_size": "0.001",
+    "create_time": "1787802370345481930",
+    "max_position_size": "1250000.0",
+    "funding_interval_hours": 4,
+    "adjusted_funding_rate_cap": "0.5",
+    "adjusted_funding_rate_floor": "-0.5",
+    "min_notional": "5.0",
+    "asset_class": "UNSPECIFIED",
+    "status": "ACTIVE"
+   },
+   {
+    "instrument": "XAU_USDT_Perp",
+    "instrument_hash": "0x035e01",
+    "base": "XAU",
+    "quote": "USDT",
+    "kind": "PERPETUAL",
+    "venues": [
+     "ORDERBOOK",
+     "RFQ"
+    ],
+    "settlement_period": "PERPETUAL",
+    "base_decimals": 9,
+    "quote_decimals": 6,
+    "tick_size": "0.01",
+    "min_size": "0.001",
+    "create_time": "1787802370345483101",
+    "max_position_size": "18500.0",
+    "funding_interval_hours": 4,
+    "adjusted_funding_rate_cap": "0.5",
+    "adjusted_funding_rate_floor": "-0.5",
+    "min_notional": "5.0",
+    "asset_class": "UNSPECIFIED",
+    "status": "ACTIVE"
+   }
+  ]
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "code": 200,
+ "funding_rates": [
+  {
+   "market_id": 93,
+   "exchange": "binance",
+   "symbol": "XAG",
+   "rate": 0
+  },
+  {
+   "market_id": 145,
+   "exchange": "binance",
+   "symbol": "WTI",
+   "rate": 0
+  },
+  {
+   "market_id": 92,
+   "exchange": "binance",
+   "symbol": "XAU",
+   "rate": 0
+  },
+  {
+   "market_id": 145,
+   "exchange": "bybit",
+   "symbol": "WTI",
+   "rate": 0
+  },
+  {
+   "market_id": 93,
+   "exchange": "bybit",
+   "symbol": "XAG",
+   "rate": 0
+  },
+  {
+   "market_id": 92,
+   "exchange": "bybit",
+   "symbol": "XAU",
+   "rate": 0.00018856
+  },
+  {
+   "market_id": 92,
+   "exchange": "hyperliquid",
+   "symbol": "XAU",
+   "rate": 5e-05
+  },
+  {
+   "market_id": 93,
+   "exchange": "hyperliquid",
+   "symbol": "XAG",
+   "rate": -9.87392e-05
+  },
+  {
+   "market_id": 145,
+   "exchange": "hyperliquid",
+   "symbol": "WTI",
+   "rate": -3.21536e-05
+  },
+  {
+   "market_id": 180,
+   "exchange": "lighter",
+   "symbol": "US500",
+   "rate": 3.2e-05
+  },
+  {
+   "market_id": 145,
+   "exchange": "lighter",
+   "symbol": "WTI",
+   "rate": 3.2e-05
+  },
+  {
+   "market_id": 181,
+   "exchange": "lighter",
+   "symbol": "US100",
+   "rate": 3.2e-05
+  },
+  {
+   "market_id": 93,
+   "exchange": "lighter",
+   "symbol": "XAG",
+   "rate": 1.6e-05
+  },
+  {
+   "market_id": 92,
+   "exchange": "lighter",
+   "symbol": "XAU",
+   "rate": 3.2e-05
+  }
+ ]
+}

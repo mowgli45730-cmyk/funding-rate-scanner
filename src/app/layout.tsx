@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 // SITE_URL (set it in production) -> Vercel's production domain -> localhost for dev.
@@ -23,7 +24,11 @@ export const viewport: Viewport = { themeColor: "#0b0e13", colorScheme: "dark" }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics (free plan: page views, visitors, referrers — no cookies). Enable it in the Vercel project; the script only exists on Vercel. */}
+        {process.env.VERCEL ? <Analytics /> : null}
+      </body>
     </html>
   );
 }

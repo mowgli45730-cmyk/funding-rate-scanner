@@ -10,6 +10,7 @@ const DEFAULT_SYMBOL: Record<ExchangeId, (asset: string) => string> = {
   aster: (a) => `${a}USDT`,
   edgex: (a) => `${a}USDC`,
   grvt: (a) => `${a}_USDT_Perp`,
+  tradexyz: (a) => `xyz:${a}`,
 };
 
 export function symbolFor(exchange: ExchangeId, cfg: AssetConfig): string {

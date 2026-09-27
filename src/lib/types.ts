@@ -6,7 +6,9 @@
  */
 
 /** Perp DEX venues shown in the MVP. */
-export type DexId = "hyperliquid" | "lighter" | "variational" | "aster" | "edgex" | "grvt";
+export type DexId = "hyperliquid" | "lighter" | "variational" | "aster" | "edgex" | "grvt" | "tradexyz";
+/** A page / asset universe of the scanner. */
+export type Market = "crypto" | "tradfi";
 /** CEX venues kept as a secondary / reference category (V2, not shown in the MVP). */
 export type CexId = "binance" | "bybit" | "okx";
 /** Any venue the app knows how to read. */
@@ -47,6 +49,8 @@ export interface FundingRate {
   nextFundingTime: number | null;
   /** Timestamp of the data point (ms). Exchange-provided when available, otherwise fetch time. */
   timestamp: number;
+  /** Set when the venue lists a proxy instead of the exact asset (e.g. "ETF · SPY" for US500). */
+  proxy?: string;
 }
 
 export type ExchangeErrorKind =
@@ -70,6 +74,8 @@ export interface ExchangeStatus {
 /** Row shown in the table: one asset, one cell per exchange. */
 export interface AssetRow {
   asset: string;
+  /** Display name (e.g. "Gold"), when different from the ticker. */
+  label?: string;
   rates: Partial<Record<ExchangeId, FundingRate>>;
   /** Exchange(s) with the highest 8h rate (several if tied). Empty when no data. */
   highest: ExchangeId[];
@@ -84,6 +90,7 @@ export interface FundingSnapshot {
   /** When the aggregation finished (ms). */
   fetchedAt: number;
   basis: "8h";
+  market: Market;
   exchanges: ExchangeStatus[];
   rows: AssetRow[];
 }
@@ -108,6 +115,10 @@ export interface AdapterResult {
 export interface AssetConfig {
   /** Display ticker, e.g. "BTC". */
   asset: string;
+  /** Display name (e.g. "Gold"). */
+  label?: string;
   /** Optional per-exchange symbol overrides when the default convention doesn't apply. */
   symbols?: Partial<Record<ExchangeId, string>>;
+  /** Venues that list a proxy rather than the exact asset (e.g. an ETF for an index), with a short label. */
+  proxy?: Partial<Record<ExchangeId, string>>;
 }

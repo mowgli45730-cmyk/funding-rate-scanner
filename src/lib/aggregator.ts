@@ -1,8 +1,8 @@
-import { EXCHANGES } from "@/config/exchanges";
-import { ASSETS } from "@/config/assets";
+import { venuesFor } from "@/config/exchanges";
+import { ASSETS_BY_MARKET } from "@/config/assets";
 import { ExchangeError } from "./http";
 import { buildRows } from "./normalize";
-import type { ExchangeAdapter, ExchangeId, ExchangeStatus, FundingRate, FundingSnapshot } from "./types";
+import type { AssetConfig, ExchangeAdapter, ExchangeId, ExchangeStatus, FundingRate, FundingSnapshot, Market } from "./types";
 
 /**
  * Aggregation layer: calls every adapter in parallel, isolates failures,
@@ -19,19 +19,11 @@ const DEADLINE_MS = Math.max(500, Number(process.env.EXCHANGE_DEADLINE_MS) || 40
 /** Beyond this age a cached snapshot is too old to serve while revalidating: wait for fresh data. */
 const MAX_STALE_MS = CACHE_TTL_MS * 3;
 
-/**
- * Cache state lives on globalThis so the page (SSR) and the API route — bundled separately
- * by Next.js — share one cache per server process instead of each calling the exchanges.
- */
-type CacheState = { cache: { at: number; snapshot: FundingSnapshot } | null; inflight: Promise<FundingSnapshot> | null };
-const KEY = Symbol.for("funding-rate-scanner.cache");
-const g = globalThis as unknown as Record<symbol, CacheState>;
-const state: CacheState = (g[KEY] ??= { cache: null, inflight: null });
-
 export async function collect(
-  adapters: ExchangeAdapter[] = EXCHANGES.map((e) => e.adapter),
-  assets = ASSETS,
+  adapters: ExchangeAdapter[] = venuesFor("crypto").map((e) => e.adapter),
+  assets: AssetConfig[] = ASSETS_BY_MARKET.crypto,
   deadlineMs = DEADLINE_MS,
+  market: Market = "crypto",
 ): Promise<FundingSnapshot> {
   const settled = await Promise.allSettled(
     adapters.map(async (a) => {
@@ -58,7 +50,11 @@ export async function collect(
   const statuses: ExchangeStatus[] = settled.map((s, i) => {
     const id = adapters[i].id;
     if (s.status === "fulfilled") {
-      all.push(...s.value.rates);
+      // Tag venues that list a proxy (e.g. an ETF instead of the index) so the UI can badge it.
+      for (const r of s.value.rates) {
+        const proxy = assets.find((a) => a.asset === r.asset)?.proxy?.[id];
+        all.push(proxy ? { ...r, proxy } : r);
+      }
       const found = new Set(s.value.rates.map((r) => r.asset));
       const unavailable = new Set(s.value.unavailable);
       return {
@@ -86,37 +82,53 @@ export async function collect(
   return {
     fetchedAt: Date.now(),
     basis: "8h",
+    market,
     exchanges: statuses,
-    rows: buildRows(assets.map((a) => a.asset), all, order),
+    rows: buildRows(assets.map((a) => a.asset), all, order).map((row) => {
+      const label = assets.find((a) => a.asset === row.asset)?.label;
+      return label ? { ...row, label } : row;
+    }),
   };
 }
 
-function revalidate(): Promise<FundingSnapshot> {
-  if (!state.inflight) {
-    state.inflight = collect()
+
+/**
+ * Cache state lives on globalThis so the page (SSR) and the API route — bundled separately
+ * by Next.js — share one cache per server process, per market.
+ */
+type Entry = { cache: { at: number; snapshot: FundingSnapshot } | null; inflight: Promise<FundingSnapshot> | null };
+type CacheState = Record<Market, Entry>;
+const KEY = Symbol.for("funding-rate-scanner.cache.v2");
+const g = globalThis as unknown as Record<symbol, CacheState>;
+const state: CacheState = (g[KEY] ??= { crypto: { cache: null, inflight: null }, tradfi: { cache: null, inflight: null } });
+
+function revalidate(market: Market): Promise<FundingSnapshot> {
+  const e = state[market];
+  if (!e.inflight) {
+    e.inflight = collect(venuesFor(market).map((v) => v.adapter), ASSETS_BY_MARKET[market], DEADLINE_MS, market)
       .then((snapshot) => {
-        state.cache = { at: Date.now(), snapshot };
+        e.cache = { at: Date.now(), snapshot };
         return snapshot;
       })
       .finally(() => {
-        state.inflight = null;
+        e.inflight = null;
       });
   }
-  return state.inflight;
+  return e.inflight;
 }
 
-export async function getSnapshot(): Promise<FundingSnapshot> {
-  const age = state.cache ? Date.now() - state.cache.at : Infinity;
-  if (state.cache && age < CACHE_TTL_MS) return state.cache.snapshot;
-  if (state.cache && age < MAX_STALE_MS) {
-    revalidate().catch(() => {}); // background refresh, serve the last snapshot now
-    return state.cache.snapshot;
+export async function getSnapshot(market: Market = "crypto"): Promise<FundingSnapshot> {
+  const e = state[market];
+  const age = e.cache ? Date.now() - e.cache.at : Infinity;
+  if (e.cache && age < CACHE_TTL_MS) return e.cache.snapshot;
+  if (e.cache && age < MAX_STALE_MS) {
+    revalidate(market).catch(() => {}); // background refresh, serve the last snapshot now
+    return e.cache.snapshot;
   }
-  return revalidate();
+  return revalidate(market);
 }
 
 /** Test helper. */
 export function __resetCache() {
-  state.cache = null;
-  state.inflight = null;
+  for (const m of Object.keys(state) as Market[]) state[m] = { cache: null, inflight: null };
 }

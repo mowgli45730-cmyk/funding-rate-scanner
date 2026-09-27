@@ -150,7 +150,17 @@ describe("affiliate config", () => {
     const { EXCHANGES, affiliateFor, missingAffiliateLinks } = await import("@/config/exchanges");
     expect(EXCHANGES.map((e) => e.id)).toEqual(["hyperliquid", "aster", "lighter", "variational", "edgex", "grvt"]);
     for (const e of EXCHANGES) expect(affiliateFor(e), e.id).toMatch(/^https:\/\//);
-    expect(missingAffiliateLinks()).toEqual([]);
+    expect(missingAffiliateLinks()).toEqual(["TradeXYZ"]); // link not provided yet (official site used)
+  });
+  it("every enabled venue carries its selection metrics (volume 24h / 7d, open interest)", async () => {
+    const { EXCHANGES, publicExchanges } = await import("@/config/exchanges");
+    for (const e of EXCHANGES) {
+      expect(e.selection, e.id).toBeDefined();
+      for (const k of ["volume24h", "volume7d", "volume30d", "openInterest"] as const) expect(e.selection![k], `${e.id}.${k}`).toBeGreaterThan(0);
+    }
+    const hl = publicExchanges().find((p) => p.id === "hyperliquid")!;
+    expect(hl.volume24h).toBe(2951e6);
+    expect(hl.selectionNote).toContain("Open interest $8.46B");
   });
   it("env var overrides the config; empty env disables the link", async () => {
     const { EXCHANGES, affiliateFor } = await import("@/config/exchanges");
