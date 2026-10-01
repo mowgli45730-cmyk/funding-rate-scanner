@@ -7,6 +7,7 @@ import { variational } from "@/lib/adapters/variational";
 import { aster } from "@/lib/adapters/aster";
 import { edgex } from "@/lib/adapters/edgex";
 import { grvt } from "@/lib/adapters/grvt";
+import { arcus } from "@/lib/adapters/arcus";
 import { binance } from "@/lib/adapters/binance";
 import { bybit } from "@/lib/adapters/bybit";
 import { okx } from "@/lib/adapters/okx";
@@ -79,6 +80,9 @@ export const VENUES: ExchangeDefinition[] = [
   // TradeXYZ: HIP-3 dex on Hyperliquid, TradFi only (no crypto). DefiLlama tradeXYZ page 2026-09-27: 30d $50.53B, OI $3.85B;
   // 24h from Hyperliquid's API that Sunday ($291M, equity markets closed); 7d not published → null.
   { id: "tradexyz", name: "TradeXYZ", category: "dex", enabled: true, markets: ["tradfi"], logo: { text: "XYZ", bg: "#FF6B3D", fg: "#fff" }, officialUrl: "https://trade.xyz", affiliateDomains: ["trade.xyz"], selection: { ...m(291, null, null, 50528, 3846), source: "DefiLlama (30d, OI) + Hyperliquid API (24h)" }, adapter: tradexyz },
+  // Arcus (dYdX team × Robinhood Crypto, Robinhood Chain), added 2026-10-01. DefiLlama "Arcus Perps" 2026-10-01:
+  // 24h $423.66M, 7d $1.889B, 30d $3.691B, OI $36.05M. Crypto: BTC/ETH/SOL/XRP/DOGE only; TradFi via ETFs (GLD, SLV, USO, SPY, QQQ).
+  { id: "arcus", name: "Arcus", category: "dex", enabled: true, markets: ["crypto", "tradfi"], logo: { text: "Ar", bg: "#1F4D2E", fg: "#fff" }, officialUrl: "https://arcus.xyz", affiliateDomains: ["arcus.xyz"], selection: { ...m(424, null, 1889, 3691, 36), asOf: "2026-10-01" }, adapter: arcus },
   // ── CEX reference category (V2) ──
   { id: "binance", name: "Binance", category: "cex", enabled: false, markets: ["crypto"], logo: { text: "B", bg: "#F0B90B", fg: "#111" }, officialUrl: "https://www.binance.com/en/futures", affiliateDomains: ["binance.com"], adapter: binance },
   { id: "bybit", name: "Bybit", category: "cex", enabled: false, markets: ["crypto"], logo: { text: "By", bg: "#F7A600", fg: "#111" }, officialUrl: "https://www.bybit.com/trade/usdt/BTCUSDT", affiliateDomains: ["bybit.com"], adapter: bybit },

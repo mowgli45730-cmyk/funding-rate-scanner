@@ -16,6 +16,7 @@ const fx = {
   edgexFunding: load("edgex-funding.json"),
   grvtInstruments: load("grvt-instruments.json"),
   grvtTickers: load("grvt-tickers.json"),
+  arcus: load("arcus-markets.json"),
 };
 // TradFi page fixtures (same venues, other symbols) merged into the same responses.
 const tdir = path.resolve(process.cwd(), "tests/fixtures/tradfi");
@@ -72,6 +73,7 @@ http
       const t = fx.grvtTickers[instrument] ?? fx.grvtTickers.__unknown__;
       return send(res, t.status, t.body);
     }
+    if (ex === "arcus" && p === "/v1/markets") return send(res, fx.arcus.status, fx.arcus.body);
     send(res, 404, { error: "not mocked" });
   })
   .listen(PORT, () => console.log(`mock upstream on :${PORT}`));

@@ -4,7 +4,7 @@ import ScannerPage from "@/components/ScannerPage";
 export const dynamic = "force-dynamic";
 
 const TITLE = "TradFi Funding Rates — Gold, Silver, Oil, US100, US500 Perps";
-const DESCRIPTION = "Compare live perpetual funding rates on gold, silver, WTI oil, US 100 and US 500 across TradeXYZ, Lighter, Variational, edgeX and GRVT.";
+const DESCRIPTION = "Compare live perpetual funding rates on gold, silver, WTI oil, US 100 and US 500 across TradeXYZ, Lighter, Variational, edgeX, GRVT and Arcus.";
 
 export const metadata: Metadata = {
   title: TITLE,

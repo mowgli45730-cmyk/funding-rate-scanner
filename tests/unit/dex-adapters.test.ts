@@ -148,7 +148,7 @@ describe("hyperliquid (real payload)", () => {
 describe("affiliate config", () => {
   it("every enabled venue has a valid link on its own domain", async () => {
     const { EXCHANGES, affiliateFor, missingAffiliateLinks } = await import("@/config/exchanges");
-    expect(EXCHANGES.map((e) => e.id)).toEqual(["hyperliquid", "aster", "lighter", "variational", "edgex", "grvt"]);
+    expect(EXCHANGES.map((e) => e.id)).toEqual(["hyperliquid", "aster", "lighter", "variational", "edgex", "grvt", "arcus"]);
     for (const e of EXCHANGES) expect(affiliateFor(e), e.id).toMatch(/^https:\/\//);
     expect(missingAffiliateLinks()).toEqual(["TradeXYZ"]); // link not provided yet (official site used)
   });
@@ -172,5 +172,69 @@ describe("affiliate config", () => {
     process.env.HYPERLIQUID_AFFILIATE_URL = "https://evil.example.com/x";
     expect(affiliateFor(hl)).toBeNull();
     delete process.env.HYPERLIQUID_AFFILIATE_URL;
+  });
+});
+
+describe("arcus", () => {
+  it("hourly decimal → ×8; predicted rate; 8 of 10 majors listed (real payload)", async () => {
+    const raw = fx("arcus-markets.json").body;
+    handler = (url) => {
+      expect(url).toContain("/v1/markets");
+      return json(raw);
+    };
+    const { arcus } = await import("@/lib/adapters/arcus");
+    const { rates } = await arcus.fetchFunding(ASSETS);
+    expect(rates.map((r) => r.asset).sort()).toEqual(["BNB", "BTC", "DOGE", "ETH", "LINK", "SOL", "SUI", "XRP"]);
+    const btc = rates.find((r) => r.asset === "BTC")!;
+    expect(btc).toMatchObject({ symbol: "BTC-USD", rateBasisHours: 1, fundingIntervalHours: 1, apiValue: "0.0000125" });
+    close(btc.fundingRate8hPercent, 0.01); // base rate 0.01 % per 8h (docs)
+    for (const r of rates) {
+      const src = raw.markets.find((m: any) => m.marketDisplayName === r.symbol);
+      expect(r.apiValue).toBe(src.nextFundingRate); // predicted rate, verbatim
+      close(r.fundingRate8hPercent, Number(src.nextFundingRate) * 100 * 8);
+    }
+    expect(btc.nextFundingTime! % 3_600_000).toBe(0); // recorded nextFundingAt is in the past now → next full hour
+  });
+
+  it("skips offline markets and uses nextFundingAt when present", async () => {
+    const future = Date.now() + 20 * 60_000;
+    handler = () =>
+      json({ markets: [
+        { marketDisplayName: "BTC-USD", status: "ONLINE", fundingRate: "-0.00002", nextFundingAt: future * 1000 },
+        { marketDisplayName: "ETH-USD", status: "OFFLINE", fundingRate: "0.0000125" },
+      ] });
+    const { arcus } = await import("@/lib/adapters/arcus");
+    const { rates } = await arcus.fetchFunding([{ asset: "BTC" }, { asset: "ETH" }]);
+    expect(rates).toHaveLength(1);
+    close(rates[0].fundingRate8hPercent, -0.016);
+    expect(rates[0].nextFundingTime).toBe(future);
+  });
+
+  it("toMs accepts ISO, s, ms, µs", async () => {
+    const { toMs } = await import("@/lib/adapters/arcus");
+    const t = Date.UTC(2026, 9, 1, 12);
+    expect(toMs(new Date(t).toISOString())).toBe(t);
+    expect(toMs(t / 1000)).toBe(t);
+    expect(toMs(t)).toBe(t);
+    expect(toMs(t * 1000)).toBe(t);
+    expect(toMs(null)).toBeNull();
+  });
+
+  it("bad payload → error", async () => {
+    handler = () => json({ nope: 1 });
+    const { arcus } = await import("@/lib/adapters/arcus");
+    await expect(arcus.fetchFunding(ASSETS)).rejects.toThrow();
+  });
+});
+
+describe("arcus tradfi (real payload)", () => {
+  it("GLD/SLV/USO/SPY/QQQ map to the 5 TradFi assets", async () => {
+    const raw = fx("arcus-markets.json").body;
+    handler = () => json(raw);
+    const { arcus } = await import("@/lib/adapters/arcus");
+    const { TRADFI_ASSETS } = await import("@/config/assets");
+    const { rates } = await arcus.fetchFunding(TRADFI_ASSETS);
+    expect(Object.fromEntries(rates.map((r) => [r.asset, r.symbol]))).toEqual({ GOLD: "GLD-USD", SILVER: "SLV-USD", WTI: "USO-USD", US100: "QQQ-USD", US500: "SPY-USD" });
+    close(rates.find((r) => r.asset === "WTI")!.fundingRate8hPercent, -0.00016478626677937471 * 800);
   });
 });

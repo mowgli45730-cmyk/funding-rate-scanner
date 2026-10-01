@@ -8,14 +8,14 @@ const COPY: Record<Market, { eyebrow: string; h1: string; subtitle: string; sour
   crypto: {
     eyebrow: "Top perp DEX · 8-hour basis",
     h1: "Where is your long or short cheapest to hold?",
-    subtitle: "Compare perpetual funding rates across major crypto exchanges — the six largest perp DEXs, converted to one 8-hour basis.",
-    sources: "Top perp DEX by volume and open interest (DefiLlama). Data from each venue's official public API: Hyperliquid, Aster, Lighter, Variational, edgeX and GRVT.",
+    subtitle: "Compare perpetual funding rates across major crypto exchanges — the largest perp DEXs, converted to one 8-hour basis.",
+    sources: "Top perp DEX by volume and open interest (DefiLlama). Data from each venue's official public API: Hyperliquid, Aster, Lighter, Variational, edgeX, GRVT and Arcus.",
   },
   tradfi: {
     eyebrow: "TradFi perps on-chain · 8-hour basis",
     h1: "Gold, oil or index perps: where is funding cheapest?",
     subtitle: "Compare perpetual funding rates on gold, silver, WTI oil and US indices across on-chain venues, converted to one 8-hour basis.",
-    sources: "Data from each venue's official public API: TradeXYZ (HIP-3 on Hyperliquid), Lighter, Variational, edgeX and GRVT.",
+    sources: "Data from each venue's official public API: TradeXYZ (HIP-3 on Hyperliquid), Lighter, Variational, edgeX, GRVT and Arcus.",
   },
 };
 

@@ -515,8 +515,8 @@ export default function Scanner({
         {market === "tradfi" && (
           <>
             {" "}
-            <b className="badge proxy">ETF</b> = the venue lists an ETF (SPY for the S&amp;P 500, QQQ for the Nasdaq-100) instead of the
-            index; <b className="badge proxy">IDX</b> = TradeXYZ&apos;s own XYZ U.S. 100 index. Funding stays comparable, the
+            <b className="badge proxy">ETF</b> = the venue lists an ETF instead of the underlying (GLD for gold, SLV for silver, USO for oil, SPY for the S&amp;P 500, QQQ
+            for the Nasdaq-100); <b className="badge proxy">IDX</b> = TradeXYZ&apos;s own XYZ U.S. 100 index. Funding stays comparable, the
             underlying is not strictly identical. When US markets are closed (weekends, holidays) many venues pause or zero out
             funding.
           </>

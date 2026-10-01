@@ -33,20 +33,20 @@ export const ASSETS = CRYPTO_ASSETS;
  * TradeXYZ's XYZ100 is its own "XYZ U.S. 100" index (100 largest non-financial US companies).
  */
 export const TRADFI_ASSETS: AssetConfig[] = [
-  { asset: "GOLD", label: "Gold", symbols: { tradexyz: "xyz:GOLD", lighter: "XAU", variational: "XAU", edgex: "XAUUSDC", grvt: "XAU_USDT_Perp" } },
-  { asset: "SILVER", label: "Silver", symbols: { tradexyz: "xyz:SILVER", lighter: "XAG", variational: "XAG", edgex: "XAGUSDC", grvt: "XAG_USDT_Perp" } },
-  { asset: "WTI", label: "Oil (WTI)", symbols: { tradexyz: "xyz:CL", lighter: "WTI", variational: "CL", edgex: "CLUSDC", grvt: "CL_USDT_Perp" } },
+  { asset: "GOLD", label: "Gold", symbols: { tradexyz: "xyz:GOLD", lighter: "XAU", variational: "XAU", edgex: "XAUUSDC", grvt: "XAU_USDT_Perp", arcus: "GLD-USD" }, proxy: { arcus: "ETF · GLD" } },
+  { asset: "SILVER", label: "Silver", symbols: { tradexyz: "xyz:SILVER", lighter: "XAG", variational: "XAG", edgex: "XAGUSDC", grvt: "XAG_USDT_Perp", arcus: "SLV-USD" }, proxy: { arcus: "ETF · SLV" } },
+  { asset: "WTI", label: "Oil (WTI)", symbols: { tradexyz: "xyz:CL", lighter: "WTI", variational: "CL", edgex: "CLUSDC", grvt: "CL_USDT_Perp", arcus: "USO-USD" }, proxy: { arcus: "ETF · USO" } },
   {
     asset: "US100",
     label: "US 100",
-    symbols: { tradexyz: "xyz:XYZ100", lighter: "US100", variational: "QQQ", edgex: "QQQUSDC", grvt: "QQQ_USDT_Perp" },
-    proxy: { tradexyz: "XYZ100 index", variational: "ETF · QQQ", edgex: "ETF · QQQ", grvt: "ETF · QQQ" },
+    symbols: { tradexyz: "xyz:XYZ100", lighter: "US100", variational: "QQQ", edgex: "QQQUSDC", grvt: "QQQ_USDT_Perp", arcus: "QQQ-USD" },
+    proxy: { tradexyz: "XYZ100 index", variational: "ETF · QQQ", edgex: "ETF · QQQ", grvt: "ETF · QQQ", arcus: "ETF · QQQ" },
   },
   {
     asset: "US500",
     label: "US 500",
-    symbols: { tradexyz: "xyz:SP500", lighter: "US500", variational: "US500", edgex: "SPYUSDC", grvt: "SPY_USDT_Perp" },
-    proxy: { variational: "ETF · SPY", edgex: "ETF · SPY", grvt: "ETF · SPY" },
+    symbols: { tradexyz: "xyz:SP500", lighter: "US500", variational: "US500", edgex: "SPYUSDC", grvt: "SPY_USDT_Perp", arcus: "SPY-USD" },
+    proxy: { variational: "ETF · SPY", edgex: "ETF · SPY", grvt: "ETF · SPY", arcus: "ETF · SPY" },
   },
 ];
 

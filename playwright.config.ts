@@ -36,6 +36,7 @@ export default defineConfig({
         ASTER_API_BASE: `${MOCK}/aster`,
         EDGEX_API_BASE: `${MOCK}/edgex`,
         GRVT_API_BASE: `${MOCK}/grvt`,
+        ARCUS_API_BASE: `${MOCK}/arcus`,
         CACHE_TTL_MS: "1000",
         EXCHANGE_TIMEOUT_MS: "1500",
         EXCHANGE_DEADLINE_MS: "2000",

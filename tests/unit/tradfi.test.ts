@@ -85,8 +85,8 @@ describe("tradfi aggregation", () => {
   });
   it("venues per page: TradeXYZ only on TradFi, Hyperliquid & Aster only on Crypto", async () => {
     const { venuesFor, publicExchanges } = await import("@/config/exchanges");
-    expect(venuesFor("tradfi").map((v) => v.id)).toEqual(["tradexyz", "lighter", "variational", "edgex", "grvt"]);
-    expect(venuesFor("crypto").map((v) => v.id)).toEqual(["hyperliquid", "aster", "lighter", "variational", "edgex", "grvt"]);
+    expect(venuesFor("tradfi").map((v) => v.id)).toEqual(["tradexyz", "lighter", "variational", "edgex", "grvt", "arcus"]);
+    expect(venuesFor("crypto").map((v) => v.id)).toEqual(["hyperliquid", "aster", "lighter", "variational", "edgex", "grvt", "arcus"]);
     const xyz = publicExchanges("tradfi").find((p) => p.id === "tradexyz")!;
     expect(xyz).toMatchObject({ tradeUrl: "https://trade.xyz", isAffiliate: false });
     expect(xyz.selectionNote).toContain("7d n/a");

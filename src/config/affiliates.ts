@@ -14,7 +14,8 @@ export const AFFILIATE_LINKS: Record<ExchangeId, string> = {
   aster: "https://www.asterdex.com/en/referral/10480f",
   edgex: "https://pro.edgex.exchange/en-US/referral/104790725",
   grvt: "https://grvt.io/?ref=SO26HXI",
-  tradexyz: "", // ⏳ link not provided yet → official site is used
+  tradexyz: "", // no affiliate programme → official site is used
+  arcus: "https://app.arcus.xyz/ref/ARKA",
   // CEX reference category (V2) — no links yet
   binance: "",
   bybit: "",

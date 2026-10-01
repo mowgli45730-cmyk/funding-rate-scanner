@@ -6,7 +6,7 @@
  */
 
 /** Perp DEX venues shown in the MVP. */
-export type DexId = "hyperliquid" | "lighter" | "variational" | "aster" | "edgex" | "grvt" | "tradexyz";
+export type DexId = "hyperliquid" | "lighter" | "variational" | "aster" | "edgex" | "grvt" | "tradexyz" | "arcus";
 /** A page / asset universe of the scanner. */
 export type Market = "crypto" | "tradfi";
 /** CEX venues kept as a secondary / reference category (V2, not shown in the MVP). */

@@ -182,7 +182,7 @@ test("no hydration errors or console errors on load", async ({ page }) => {
 });
 
 test("all exchanges down: page still renders with N/A, no crash", async ({ page }) => {
-  for (const ex of ["hyperliquid", "lighter", "variational", "edgex", "grvt"]) await ctl(`down=${ex}&mode=500`);
+  for (const ex of ["hyperliquid", "lighter", "variational", "edgex", "grvt", "arcus"]) await ctl(`down=${ex}&mode=500`);
   await settle();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

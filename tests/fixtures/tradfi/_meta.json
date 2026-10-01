@@ -1,1 +1,5 @@
-{"recordedAt":"2026-09-27T13:02Z","source":"Official public APIs, captured from Drice's desktop browser. Sunday: TradFi markets closed, several rates are 0 or at baseline."}
+{
+ "recordedAt": "2026-09-27T13:02Z",
+ "source": "Official public APIs, captured from Drice's desktop browser. Sunday: TradFi markets closed, several rates are 0 or at baseline.",
+ "arcus-markets.json": "GET https://api.arcus.xyz/v1/markets recorded 2026-10-01 (recordedAt ms). Real values; trimmed to the 14 relevant markets (+1 OFFLINE) and to 11 fields. nextFundingAt = epoch SECONDS."
+}
