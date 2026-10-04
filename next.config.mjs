@@ -17,6 +17,17 @@ const csp = [
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Old public URL → custom domain (keeps links shared before the domain was bought working, 1 canonical URL for SEO).
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "funding-rate-scanner-one.vercel.app" }],
+        destination: "https://www.scanfunding.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
