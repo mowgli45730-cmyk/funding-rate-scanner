@@ -106,3 +106,7 @@ Headers: CSP, HSTS, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `Per
 - The 8h basis assumes linear scaling; caps and floors differ between venues.
 - Settlement assets differ (USDC on Hyperliquid, edgeX and Lighter; USDT on Aster and GRVT). Funding rates are comparable; prices are not.
 - The cache is per server instance.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Live: https://www.scanfunding.com
